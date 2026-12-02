@@ -10,6 +10,10 @@ afterEach(() => {
 describe("ready", () => {
   test("already", () => {
     const spy = mock.fn()
+    Object.defineProperty(globalThis.document, "readyState", {
+      writable: true,
+      value: "complete",
+    })
     assert(document.readyState === "complete")
 
     hijack.ready(spy)
