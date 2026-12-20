@@ -6,9 +6,9 @@ __all__ = ["HijackUserAdminMixin"]
 def __getattr__(name):
     if name == "HijackUserAdminMixin":
         warnings.warn(
-            "Importing HijackUserAdminMixin from hijack.contrib.admin is deprecated. "
-            "Import it from hijack.contrib.admin.admin instead. "
-            "This alias will be removed in the next major release.",
+            "Import HijackUserAdminMixin from hijack.contrib.admin.admin instead. "
+            "The hijack.contrib.admin export is deprecated and will be removed in the "
+            "next major release.",
             DeprecationWarning,
             stacklevel=2,
         )
