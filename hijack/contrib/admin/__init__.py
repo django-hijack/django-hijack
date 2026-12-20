@@ -6,9 +6,9 @@ __all__ = ["HijackUserAdminMixin"]
 def __getattr__(name):
     if name == "HijackUserAdminMixin":
         warnings.warn(
-            "Import HijackUserAdminMixin from hijack.contrib.admin.admin instead. "
-            "The hijack.contrib.admin export is deprecated and will be removed in the "
-            "next major release.",
+            "HijackUserAdminMixin from hijack.contrib.admin is deprecated. Use "
+            "hijack.contrib.admin.admin.HijackUserAdminMixin instead. It will be "
+            "removed in the next major release.",
             DeprecationWarning,
             stacklevel=2,
         )
