@@ -1,10 +1,43 @@
 from django import forms
+from django.contrib.admin.models import LogEntry
+from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.admin import GenericTabularInline
 from django.shortcuts import resolve_url
 from django.template.loader import render_to_string
 from django.utils.translation import gettext_lazy as _
 
+from hijack.admin_log import HijackLogEntry
 from hijack.conf import settings
 from hijack.forms import ESM
+
+
+class HijackLogEntryInline(GenericTabularInline):
+    """Read-only inline showing hijack log entries for a user."""
+
+    model = LogEntry
+    ct_field = "content_type"
+    ct_fk_field = "object_id"
+    extra = 0
+    can_delete = False
+    verbose_name = _("hijack log entry")
+    verbose_name_plural = _("hijack log entries")
+    fields = ("user", "action_time")
+    readonly_fields = fields
+
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .filter(
+                change_message__in=(
+                    HijackLogEntry.STARTED,
+                    HijackLogEntry.ENDED,
+                )
+            )
+        )
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
 class HijackUserAdminMixin:
@@ -16,6 +49,16 @@ class HijackUserAdminMixin:
     @property
     def media(self):
         return super().media + forms.Media(js=[ESM("hijack/hijack.js")])
+
+    def get_inlines(self, request, obj=None):
+        inlines = list(super().get_inlines(request, obj))
+        if (
+            obj is not None
+            and issubclass(self.model, get_user_model())
+            and HijackLogEntryInline not in inlines
+        ):
+            inlines.append(HijackLogEntryInline)
+        return inlines
 
     def get_hijack_user(self, obj):
         """

@@ -89,13 +89,17 @@ Example screenshot:
 
 ![Screenshot of the django admin user list with a hijack column](admin-screenshot.png)
 
+If `django.contrib.admin` is installed, Django adds an admin log entry for each hijack
+or release of a user. The admin change form for a user includes a read-only inline with
+the hijack log entries for that user.
+
 You may also add the button to other models, that have a foreign relation to the user
 model.
 
 ```python
 # admin.py
 from django.contrib import admin
-from hijack.contrib.admin import HijackUserAdminMixin
+from hijack.contrib.admin.admin import HijackUserAdminMixin
 
 from . import models
 
