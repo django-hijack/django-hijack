@@ -16,7 +16,7 @@ from django.views.generic.detail import SingleObjectMixin
 from hijack import signals
 from hijack.conf import settings
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("hijack")
 
 
 def get_used_backend(request):
