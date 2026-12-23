@@ -13,7 +13,7 @@ class HijackAdminConfig(AppConfig):
     label = "hijack_admin"
 
     def ready(self):
-        from . import HijackUserAdminMixin  # noqa: PLC0415
+        from .admin import HijackUserAdminMixin  # noqa: PLC0415
 
         UserModel = get_user_model()
         try:

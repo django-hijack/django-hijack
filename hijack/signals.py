@@ -1,11 +1,26 @@
 import contextlib
+import logging
 
 from django.contrib.auth import user_logged_in
 from django.contrib.auth.models import update_last_login
-from django.dispatch import Signal
+from django.dispatch import Signal, receiver
 
 hijack_started = Signal()
 hijack_ended = Signal()
+
+logger = logging.getLogger("hijack")
+
+
+@receiver(hijack_started)
+def log_hijack_started(sender, hijacker, hijacked, **kwargs):
+    """Log the start of a hijack."""
+    logger.info("%s hijacked %s", hijacker, hijacked)
+
+
+@receiver(hijack_ended)
+def log_hijack_ended(sender, hijacker, hijacked, **kwargs):
+    """Log the end of a hijack."""
+    logger.info("%s released %s", hijacker, hijacked)
 
 
 @contextlib.contextmanager
