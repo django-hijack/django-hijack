@@ -1,4 +1,5 @@
 import datetime
+import logging
 import time
 from importlib import import_module
 from unittest.mock import MagicMock
@@ -58,6 +59,12 @@ class TestAcquireUserView:
         response = admin_client.post(self.url, {"user_pk": bob.pk})
         assert response.status_code == 302
         assert admin_client.get(self.user_detail_url).content == b'{"username": "bob"}'
+
+    def test_acquire__info_log(self, admin_client, admin_user, bob, caplog):
+        with caplog.at_level(logging.INFO):
+            response = admin_client.post(self.url, {"user_pk": bob.pk})
+        assert response.status_code == 302
+        assert f"{admin_user} hijacked {bob}" in caplog.text
 
     def test_acquire__denied(self, eve_client, bob):
         assert eve_client.get(self.user_detail_url).content == b'{"username": "eve"}'
@@ -161,6 +168,16 @@ class TestReleaseUserView:
         assert response.status_code == 302
         assert not bob_client.session.get("hijack_history")
         assert bob_client.get(self.user_detail_url).content == b'{"username": "alice"}'
+
+    def test_post__hijacked__info_log(self, bob_client, alice, bob, caplog):
+        session = bob_client.session
+        session["hijack_history"] = [str(alice.pk)]
+        session.save()
+
+        with caplog.at_level(logging.INFO):
+            response = bob_client.post(self.release_url)
+        assert response.status_code == 302
+        assert f"{alice} released {bob}" in caplog.text
 
     def test_success_url__default(self, bob_client, alice):
         session = bob_client.session

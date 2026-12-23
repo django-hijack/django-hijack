@@ -1,3 +1,4 @@
+import logging
 from contextlib import contextmanager
 
 from django.contrib.auth import BACKEND_SESSION_KEY, get_user_model, load_backend, login
@@ -14,6 +15,8 @@ from django.views.generic.detail import SingleObjectMixin
 
 from hijack import signals
 from hijack.conf import settings
+
+logger = logging.getLogger(__name__)
 
 
 def get_used_backend(request):
@@ -108,6 +111,7 @@ class AcquireUserView(
             hijacker=hijacker,
             hijacked=hijacked,
         )
+        logger.info("%s hijacked %s", hijacker, hijacked)
         return HttpResponseRedirect(self.get_success_url())
 
 
@@ -144,4 +148,5 @@ class ReleaseUserView(
             hijacker=hijacker,
             hijacked=hijacked,
         )
+        logger.info("%s released %s", hijacker, hijacked)
         return HttpResponseRedirect(self.get_success_url())
