@@ -35,7 +35,7 @@ class HijackUserMiddleware(MiddlewareMixin):
         session = request.session
         insert_before = settings.HIJACK_INSERT_BEFORE
         content_encoding = response.get("Content-Encoding", "")
-        content_type = response.get("Content-Type", "").split(";")[0]
+        content_type = response.get("Content-Type", "").split(";")[0].strip().lower()
 
         has_insertion_point = insert_before is not None
         session_was_accessed = session.accessed

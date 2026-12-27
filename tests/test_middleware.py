@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock
 
+import pytest
 from django.contrib.auth import (
     BACKEND_SESSION_KEY,
     HASH_SESSION_KEY,
@@ -144,6 +145,27 @@ class TestHijackRemoteUserMiddleware:
         monkeypatch.setattr("hijack.middleware.render_to_string", render_to_string)
         assert self.middleware.process_response(request, response) is response
         render_to_string.assert_not_called()
+
+    @pytest.mark.parametrize(
+        "content_type",
+        [
+            "Text/HTML; charset=utf-8",
+            "text/html ; charset=utf-8",
+            "application/XHTML+XML; charset=utf-8",
+        ],
+    )
+    def test_process_response__html_content_type_case_and_spacing(
+        self, rf, monkeypatch, content_type
+    ):
+        request = rf.get("/")
+        request.session = SessionStore("some_session_key")
+        request.session.accessed = True
+        request.session["hijack_history"] = ["1"]
+        render_to_string = MagicMock(return_value="HIJACKED")
+        monkeypatch.setattr("hijack.middleware.render_to_string", render_to_string)
+        response = HttpResponse(b"<body></body>", content_type=content_type)
+        assert self.middleware.process_response(request, response) is response
+        assert response.content == b"<body>HIJACKED</body>"
 
     def test_process_response__content_encoding(self, rf, monkeypatch):
         request = rf.get("/")
