@@ -14,12 +14,12 @@ jobs:
     outputs:
       file-names: ${{ steps.diff.outputs.file-names }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
       - run: sudo apt install -y gettext
-      - uses: astral-sh/setup-uv@v7
-      - uses: actions/cache@v6
+      - uses: astral-sh/setup-uv@v7.6.0
+      - uses: actions/cache@v6.1.0
         with:
           path: ~/.cache/pre-commit/
           key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
@@ -34,9 +34,9 @@ jobs:
           - "msgcheck -n hijack/locale/*/LC_MESSAGES/*.po"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - run: sudo apt install -y gettext
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
           cache: "pip"
@@ -51,16 +51,16 @@ jobs:
           - "npm run lint"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
       - run: npm ci
       - run: ${{ matrix.lint-command }}
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - run: sudo apt install -y gettext
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
           cache: "pip"
@@ -70,17 +70,17 @@ jobs:
   readme:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - run: sudo apt install -y gettext
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip build wheel twine readme-renderer
       - run: python -m build --sdist --wheel
       - run: python -m twine check dist/*
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         with:
           path: dist/*
   node-test:
@@ -89,13 +89,13 @@ jobs:
       id-token: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-node@v7
-      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7.2.0
+      - uses: actions/checkout@v7.0.1
       - run: npm ci
       - run: npm test
         env:
           NODE_OPTIONS: "--experimental-vm-modules"
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@v7.2.0
         with:
           use_oidc: true
           flags: "javascript"
@@ -118,17 +118,17 @@ jobs:
           - "6.0"
           - "6.1"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - run: sudo apt install -y gettext
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
       - run: python -m pip install -e .[test]
       - run: python -m pip install django~=${{ matrix.django-version }}.0
       - run: python -m pip install pytest-github-actions-annotate-failures
       - run: python -m pytest
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@v7.2.0
         with:
           use_oidc: true
           flags: "python"
@@ -148,7 +148,7 @@ jobs:
           - javascript
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4.39.7
         with:
